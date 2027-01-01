@@ -1,26 +1,279 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-primary: #e83e83;
+  --color-deep: #c72568;
+  --color-soft: #fce4ef;
+  --color-blush: #fff1f6;
+  --color-ink: #351b2b;
+  --color-secondary: #8d7180;
+  /* Secondary, darkened slightly so small text passes contrast on blush. */
+  --color-secondary-ink: #7a5f6d;
+  --color-line: #f6d3e2;
+  /* Backdrop of the hero photograph, so its edges disappear. */
+  --color-hero: #f9dde3;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --shadow-petal: 0 18px 40px -22px rgb(199 37 104 / 0.38);
+  --shadow-bloom: 0 32px 70px -30px rgb(199 37 104 / 0.5);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-twinkle: twinkle 3.6s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  --animate-announce: announce 12s infinite;
+  --animate-toast: toast 2.6s ease both;
+
+  @keyframes announce {
+    0%,
+    36%,
+    100% {
+      opacity: 0;
+    }
+    4%,
+    32% {
+      opacity: 1;
+    }
+  }
+  @keyframes toast {
+    0%,
+    100% {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    10%,
+    90% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.7);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -10px;
+    }
+  }
+  @keyframes pop {
+    0% {
+      scale: 0.6;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7rem;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-deep);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: #fff;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* Lace-like scalloped edge that hangs below (or above) a section. */
+@utility scallop-bottom {
+  --s: 14px;
+  height: var(--s);
+  background: radial-gradient(circle at 50% 0, currentColor calc(var(--s) - 1px), transparent var(--s)) 50% 0 /
+    calc(var(--s) * 2) var(--s) repeat-x;
+}
+
+@utility scallop-top {
+  --s: 14px;
+  height: var(--s);
+  background: radial-gradient(circle at 50% 100%, currentColor calc(var(--s) - 1px), transparent var(--s)) 50% 100% /
+    calc(var(--s) * 2) var(--s) repeat-x;
+}
+
+/* Photographs that dissolve into the section behind them. */
+@utility hero-photo {
+  mask-image: linear-gradient(to top, transparent, #000 14%);
+  @media (width >= 48rem) {
+    mask-image: linear-gradient(to right, transparent, #000 24%, #000 88%, transparent);
+  }
+}
+
+@utility deals-photo {
+  mask-image: linear-gradient(to top, transparent, #000 34%);
+  @media (width >= 48rem) {
+    mask-image: linear-gradient(to right, transparent, #000 42%);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Native dialogs: side drawers and centred modals. */
+@layer components {
+  .panel {
+    position: fixed;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    color: var(--color-ink);
+    background: #fff;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s,
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+  .panel[open] {
+    opacity: 1;
+    transform: none;
+  }
+  .panel::backdrop {
+    background: rgb(53 27 43 / 0.42);
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+  .panel[open]::backdrop {
+    opacity: 1;
+  }
+  .panel-right,
+  .panel-left {
+    top: 0;
+    bottom: 0;
+    height: 100dvh;
+    width: min(27rem, calc(100vw - 2.5rem));
+  }
+  .panel-right {
+    left: auto;
+    right: 0;
+    border-radius: 2rem 0 0 2rem;
+    transform: translateX(100%);
+  }
+  .panel-left {
+    left: 0;
+    right: auto;
+    border-radius: 0 2rem 2rem 0;
+    transform: translateX(-100%);
+  }
+  .panel-top {
+    inset: 0 0 auto;
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 0 0 2rem 2rem;
+    transform: translateY(-2rem);
+  }
+  .panel-center {
+    inset: 0;
+    margin: auto;
+    width: min(54rem, calc(100vw - 2rem));
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    border-radius: 2rem;
+    transform: translateY(1.5rem);
+  }
+
+  @starting-style {
+    .panel[open],
+    .panel[open]::backdrop {
+      opacity: 0;
+    }
+    .panel-right[open] {
+      transform: translateX(100%);
+    }
+    .panel-left[open] {
+      transform: translateX(-100%);
+    }
+    .panel-top[open] {
+      transform: translateY(-2rem);
+    }
+    .panel-center[open] {
+      transform: translateY(1.5rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
