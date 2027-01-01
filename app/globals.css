@@ -153,6 +153,12 @@
     calc(var(--s) * 2) var(--s) repeat-x;
 }
 
+/* Window shape: a half circle on top of a 3:4 picture. Percentages keep the lower corners round. */
+@utility arch {
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 2rem 2rem / 37.5% 37.5% 2rem 2rem;
+}
+
 /* Photographs that dissolve into the section behind them. */
 @utility hero-photo {
   mask-image: linear-gradient(to top, transparent, #000 14%);

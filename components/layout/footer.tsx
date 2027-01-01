@@ -1,25 +1,18 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Banknote, Mail, MapPin, Phone } from "lucide-react";
 import { Bow } from "@/components/brand/decor";
 import { Logo } from "@/components/brand/logo";
 import { SocialIcon } from "@/components/brand/social-icon";
-import { categories } from "@/data/catalog";
 import { contact, socials } from "@/data/site";
+import { categoryNodes } from "@/lib/category-tree";
+import { getStoreCategoriesOrNone } from "@/lib/store-categories";
 
-const columns = [
-  ...categories.map((category) => ({
-    title: category.name,
-    links: category.subcategories.map((item) => ({ label: item.name, href: `/${category.slug}?type=${item.slug}` })),
-  })),
-  {
-    title: "Roumi Store",
-    links: [
-      { label: "Shop all", href: "/shop" },
-      { label: "Special deals", href: "/shop?deals=1" },
-      { label: "Wishlist", href: "/wishlist" },
-      { label: "Account", href: "/account" },
-    ],
-  },
+const storeLinks = [
+  { label: "Shop all", href: "/shop" },
+  { label: "Special deals", href: "/shop?deals=1" },
+  { label: "Wishlist", href: "/wishlist" },
+  { label: "Account", href: "/account" },
 ];
 
 const linkStyle = "inline-flex min-h-11 min-w-11 items-center text-secondary-ink transition-colors hover:text-deep";
@@ -27,8 +20,8 @@ const linkStyle = "inline-flex min-h-11 min-w-11 items-center text-secondary-ink
 export function Footer() {
   return (
     <footer className="bg-blush pb-24 lg:pb-0">
-      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.3fr] lg:py-20">
-        <div className="max-lg:col-span-2">
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:flex lg:py-20">
+        <div className="max-lg:col-span-2 lg:flex-[1.5]">
           <Logo size="text-5xl" />
           <p className="mt-6 max-w-64 text-secondary-ink">Accessories and makeup for girls who love the little details.</p>
           <ul className="mt-6 flex gap-2">
@@ -47,21 +40,11 @@ export function Footer() {
             ))}
           </ul>
         </div>
-        {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <h2 className="mb-3 font-serif text-xl">{column.title}</h2>
-            <ul>
-              {column.links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkStyle}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-        <div className="max-md:order-last max-md:col-span-2">
+        <Suspense>
+          <CategoryColumns />
+        </Suspense>
+        <LinkColumn title="Roumi Store" links={storeLinks} />
+        <div className="max-md:order-last max-md:col-span-2 lg:flex-[1.3]">
           <h2 className="mb-3 font-serif text-xl">Say hello</h2>
           <address className="flex flex-col not-italic">
             <a href={`mailto:${contact.email}`} className={`${linkStyle} gap-2.5`}>
@@ -88,6 +71,38 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** One column for each main category, or a single list when there are too many for that. */
+async function CategoryColumns() {
+  const categories = categoryNodes(await getStoreCategoriesOrNone());
+  const toLink = ({ name, href }: { name: string; href: string }) => ({ label: name, href });
+  if (!categories.length) return null;
+  if (categories.length > 2) return <LinkColumn title="Categories" links={categories.map(toLink)} />;
+  return categories.map((category) => (
+    <LinkColumn
+      key={category.href}
+      title={category.name}
+      links={[{ label: `All ${category.name}`, href: category.href }, ...category.children.map(toLink)]}
+    />
+  ));
+}
+
+function LinkColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+  return (
+    <nav aria-label={title} className="min-w-0 break-words lg:flex-1">
+      <h2 className="mb-3 font-serif text-xl">{title}</h2>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className={linkStyle}>
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

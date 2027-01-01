@@ -5,6 +5,9 @@ export const SITE_NAME = "Roumi Store";
 /** Main category, sub-category, and one more inside that: Makeup, Lips, Lipstick. */
 export const MAX_LEVELS = 3;
 
+/** Marks cached category data, so a change can clear it. */
+export const CATEGORIES_TAG = "categories";
+
 export const MAX_NAME = 60;
 export const MAX_META_TITLE = 70;
 export const MAX_META_DESCRIPTION = 200;

@@ -5,19 +5,17 @@ import { ChevronDown } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { defaultFilters, filterProducts, priceOptions, sortOptions, type ProductFilters } from "@/lib/products";
 import type { Product } from "@/types/catalog";
-import { FilterChips, type ChipOption } from "./filter-chips";
+import type { ChipOption } from "./filter-chips";
 import { ProductGrid } from "./product-grid";
 
 interface BrowserProps {
   products: Product[];
-  chips: ChipOption[];
 }
 
 /** Filters live in the URL, so a filtered view can be linked, shared and refreshed. */
 export function ProductBrowser(props: BrowserProps) {
   const params = useSearchParams();
   const filters: ProductFilters = {
-    type: params.get("type") ?? defaultFilters.type,
     price: params.get("price") ?? defaultFilters.price,
     sort: params.get("sort") ?? defaultFilters.sort,
     deals: params.get("deals") === "1",
@@ -26,7 +24,6 @@ export function ProductBrowser(props: BrowserProps) {
   function update(patch: Partial<ProductFilters>) {
     const next = { ...filters, ...patch };
     const query = new URLSearchParams();
-    if (next.type !== defaultFilters.type) query.set("type", next.type);
     if (next.price !== defaultFilters.price) query.set("price", next.price);
     if (next.sort !== defaultFilters.sort) query.set("sort", next.sort);
     if (next.deals) query.set("deals", "1");
@@ -44,7 +41,6 @@ export function ProductBrowserFallback(props: BrowserProps) {
 
 function BrowserView({
   products,
-  chips,
   filters,
   onChange,
 }: BrowserProps & { filters: ProductFilters; onChange: (patch: Partial<ProductFilters>) => void }) {
@@ -52,12 +48,6 @@ function BrowserView({
 
   return (
     <div>
-      <FilterChips
-        label="Filter by type"
-        options={[{ value: "all", label: "All" }, ...chips]}
-        value={filters.type}
-        onChange={(type) => onChange({ type })}
-      />
       <div className="mb-8 mt-4 flex flex-wrap items-center gap-3 border-b border-line pb-5 lg:mb-10">
         <p role="status" className="mr-auto text-sm text-secondary-ink">
           {results.length} {results.length === 1 ? "piece" : "pieces"}
@@ -79,7 +69,7 @@ function BrowserView({
       {results.length ? (
         <ProductGrid products={results} />
       ) : (
-        <EmptyState title="Nothing here just yet" text="Try a different type or price, or start again with everything.">
+        <EmptyState title="Nothing here just yet" text="Try a different price, or start again with everything.">
           <button
             type="button"
             onClick={() => onChange(defaultFilters)}

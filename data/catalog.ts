@@ -1,41 +1,9 @@
-import type { Category, Product } from "@/types/catalog";
+import type { Product } from "@/types/catalog";
 
 /**
- * Mock catalogue. Names, prices and ratings are placeholders:
+ * Sample products. Names, prices and ratings are placeholders:
  * replace this file (or the exports below) with real product data.
  */
-export const categories: Category[] = [
-  {
-    slug: "accessories",
-    name: "Accessories",
-    tagline: "The finishing touch",
-    description: "Bows, bags, pearls and sunglasses that make an outfit feel like you.",
-    image: "/images/editorial/pink-jewelry.jpg",
-    imageAlt: "Crystal bracelet and earrings beside a pink carnation",
-    subcategories: [
-      { slug: "jewelry", name: "Jewelry" },
-      { slug: "hair-accessories", name: "Hair Accessories" },
-      { slug: "sunglasses", name: "Sunglasses" },
-      { slug: "bags", name: "Bags" },
-      { slug: "other-accessories", name: "Other Accessories" },
-    ],
-  },
-  {
-    slug: "makeup",
-    name: "Makeup",
-    tagline: "Pretty, your way",
-    description: "Lipsticks, glosses, shadows and the brushes that bring them to life.",
-    image: "/images/editorial/blush-flatlay.jpg",
-    imageAlt: "Pink brushes, lipstick, mascara and blush arranged on a pink surface",
-    subcategories: [
-      { slug: "lipsticks", name: "Lipsticks" },
-      { slug: "lip-gloss", name: "Lip Gloss" },
-      { slug: "eyeshadow", name: "Eyeshadow" },
-      { slug: "beauty-products", name: "Beauty Products" },
-    ],
-  },
-];
-
 const photo = (name: string) => `/images/products/${name}.jpg`;
 
 export const products: Product[] = [
@@ -377,9 +345,3 @@ export const newArrivals = products.filter((product) => product.isNew);
 
 const productsById = new Map(products.map((product) => [product.id, product]));
 export const getProduct = (id: string) => productsById.get(id);
-
-export function getCategory(slug: Category["slug"]): Category {
-  const category = categories.find((item) => item.slug === slug);
-  if (!category) throw new Error(`Unknown category: ${slug}`);
-  return category;
-}

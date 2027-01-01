@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Figtree } from "next/font/google";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { Suspense } from "react";
+import { BottomNav, BottomNavFallback } from "@/components/layout/bottom-nav";
 import { CartDrawer } from "@/components/layout/cart-drawer";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -8,6 +9,8 @@ import { MenuDrawer } from "@/components/layout/menu-drawer";
 import { SearchPanel } from "@/components/layout/search-panel";
 import { Toast } from "@/components/layout/toast";
 import { QuickView } from "@/components/product/quick-view";
+import { categoryNodes } from "@/lib/category-tree";
+import { getStoreCategoriesOrNone } from "@/lib/store-categories";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-bodoni" });
@@ -33,13 +36,31 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
-        <BottomNav />
-        <MenuDrawer />
+        <Suspense
+          fallback={
+            <>
+              <BottomNavFallback />
+              <MenuDrawer categories={[]} />
+            </>
+          }
+        >
+          <CategoryMenus />
+        </Suspense>
         <SearchPanel />
         <CartDrawer />
         <QuickView />
         <Toast />
       </body>
     </html>
+  );
+}
+
+async function CategoryMenus() {
+  const categories = categoryNodes(await getStoreCategoriesOrNone());
+  return (
+    <>
+      <BottomNav categories={categories} />
+      <MenuDrawer categories={categories} />
+    </>
   );
 }

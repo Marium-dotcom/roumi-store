@@ -1,7 +1,10 @@
+import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
+import { categoryNodes } from "@/lib/category-tree";
+import { getStoreCategoriesOrNone } from "@/lib/store-categories";
 import { AnnouncementBar } from "./announcement-bar";
 import { AccountLink, CartButton, MenuButton, SearchButton, WishlistLink } from "./header-actions";
-import { MainNav } from "./main-nav";
+import { MainNav, MainNavFallback } from "./main-nav";
 
 export function Header() {
   return (
@@ -13,8 +16,10 @@ export function Header() {
             <MenuButton />
             <SearchButton className="max-[359px]:hidden" />
           </div>
-          <div className="hidden lg:block">
-            <MainNav />
+          <div className="hidden min-w-0 pr-6 lg:block">
+            <Suspense fallback={<MainNavFallback />}>
+              <CategoryNav />
+            </Suspense>
           </div>
           <Logo />
           <div className="-mr-2.5 flex items-center justify-end lg:gap-1.5">
@@ -27,4 +32,8 @@ export function Header() {
       </header>
     </>
   );
+}
+
+async function CategoryNav() {
+  return <MainNav categories={categoryNodes(await getStoreCategoriesOrNone())} />;
 }

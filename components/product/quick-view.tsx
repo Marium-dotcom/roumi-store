@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { DialogPanel, PanelCloseButton } from "@/components/ui/dialog-panel";
-import { getCategory, getProduct } from "@/data/catalog";
+import { getProduct } from "@/data/catalog";
 import { useStore } from "@/lib/store";
 import { AddToCartButton } from "./add-to-cart-button";
 import { Price } from "./price";
@@ -13,7 +13,6 @@ import { WishlistButton } from "./wishlist-button";
 export function QuickView() {
   const id = useStore((state) => state.activeProductId);
   const product = id ? getProduct(id) : undefined;
-  const type = product && getCategory(product.category).subcategories.find((item) => item.slug === product.type);
 
   return (
     <DialogPanel name="product" side="center" label={product?.name ?? "Product details"}>
@@ -31,7 +30,6 @@ export function QuickView() {
             <ProductBadge product={product} className="absolute left-5 top-5" />
           </div>
           <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
-            <p className="text-sm font-medium text-secondary-ink">{type?.name}</p>
             <h2 className="font-serif text-3xl leading-tight sm:text-4xl">{product.name}</h2>
             <Stars rating={product.rating} />
             <Price product={product} className="text-xl" />

@@ -1,35 +1,26 @@
-"use client";
-
-import { useState } from "react";
-import { Heart } from "lucide-react";
-import { FilterChips } from "@/components/product/filter-chips";
-import { ProductGrid } from "@/components/product/product-grid";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { bestsellers, categories } from "@/data/catalog";
-
-const options = [
-  { value: "all", label: "All" },
-  ...categories.map((category) => ({ value: category.slug as string, label: category.name })),
-];
+import { Suspense } from "react";
+import { bestsellers } from "@/data/catalog";
+import { childrenOf } from "@/lib/category-tree";
+import { productsInCategory } from "@/lib/products";
+import { getStoreCategoriesOrNone } from "@/lib/store-categories";
+import { BestsellersBrowser } from "./bestsellers-browser";
 
 export function Bestsellers() {
-  const [category, setCategory] = useState("all");
-  const visible = bestsellers.filter((product) => category === "all" || product.category === category);
-
   return (
-    <section aria-labelledby="bestsellers" className="shell pb-16 lg:pb-28">
-      <SectionHeading
-        id="bestsellers"
-        title={
-          <>
-            Bestsellers{" "}
-            <Heart aria-hidden="true" className="inline size-[0.72em] -rotate-12 text-primary" strokeWidth={1.5} />
-          </>
-        }
-        text="The pieces everyone keeps coming back for."
-        action={<FilterChips label="Filter bestsellers" options={options} value={category} onChange={setCategory} />}
-      />
-      <ProductGrid products={visible} />
-    </section>
+    <Suspense fallback={<BestsellersBrowser products={bestsellers} tabs={[]} />}>
+      <BestsellersByCategory />
+    </Suspense>
   );
+}
+
+async function BestsellersByCategory() {
+  const categories = await getStoreCategoriesOrNone();
+  const tabs = childrenOf(categories, null)
+    .map((category) => ({
+      value: category.id,
+      label: category.name,
+      productIds: productsInCategory(bestsellers, categories, category).map((product) => product.id),
+    }))
+    .filter((tab) => tab.productIds.length);
+  return <BestsellersBrowser products={bestsellers} tabs={tabs} />;
 }

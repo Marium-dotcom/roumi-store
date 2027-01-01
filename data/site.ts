@@ -1,14 +1,8 @@
-import type { EditorialTile, Review } from "@/types/catalog";
+import type { Review } from "@/types/catalog";
 
 export const FREE_SHIPPING_THRESHOLD = 999;
 
 export const announcements = ["Free Shipping on Orders Over EGP 999", "Easy Returns", "Secure Payment"];
-
-export const mainNav = [
-  { label: "Home", href: "/" },
-  { label: "Accessories", href: "/accessories" },
-  { label: "Makeup", href: "/makeup" },
-];
 
 /** TODO before launch: replace with the real domain. Shown in the search preview. */
 export const siteDomain = "roumistore.example";
@@ -48,32 +42,6 @@ export const reviews: Review[] = [
     city: "Giza",
     rating: 4,
     quote: "The palette has all my shades in one place. Opening the parcel felt like a present to myself.",
-  },
-];
-
-export const trends: EditorialTile[] = [
-  {
-    title: "Bows, always",
-    caption: "Shop hair accessories",
-    href: "/accessories?type=hair-accessories",
-    image: "/images/editorial/bow-hair.jpg",
-    imageAlt: "Long dark hair tied back with a large ivory bow",
-  },
-  {
-    title: "A lip for every mood",
-    caption: "Shop lipsticks",
-    href: "/makeup?type=lipsticks",
-    image: "/images/editorial/lipsticks-macro.jpg",
-    imageAlt: "A row of five lipsticks from rose to coral",
-    focus: "50% 20%",
-  },
-  {
-    title: "Barely-there jewels",
-    caption: "Shop jewelry",
-    href: "/accessories?type=jewelry",
-    image: "/images/editorial/pearls.jpg",
-    imageAlt: "Layered fine necklaces worn with a white shirt",
-    focus: "50% 36%",
   },
 ];
 

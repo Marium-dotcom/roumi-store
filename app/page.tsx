@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { Bestsellers } from "@/components/home/bestsellers";
-import { CategoryShowcase } from "@/components/home/category-showcase";
+import { CategoryShowcase, CategoryShowcaseFallback } from "@/components/home/category-showcase";
 import { DealsBanner } from "@/components/home/deals-banner";
 import { Hero } from "@/components/home/hero";
 import { NewArrivals } from "@/components/home/new-arrivals";
@@ -12,11 +13,15 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CategoryShowcase />
+      <Suspense fallback={<CategoryShowcaseFallback />}>
+        <CategoryShowcase />
+      </Suspense>
       <Bestsellers />
       <DealsBanner />
       <NewArrivals />
-      <Trending />
+      <Suspense>
+        <Trending />
+      </Suspense>
       <Reviews />
       <SocialGallery />
       <Newsletter />

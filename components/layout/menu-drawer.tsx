@@ -4,12 +4,12 @@ import Link from "next/link";
 import { Heart, Search, User } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { DialogPanel, PanelCloseButton } from "@/components/ui/dialog-panel";
-import { categories } from "@/data/catalog";
+import type { CategoryNode } from "@/lib/category-tree";
 import { closePanel, openPanel } from "@/lib/store";
 
 const close = () => closePanel();
 
-export function MenuDrawer() {
+export function MenuDrawer({ categories }: { categories: CategoryNode[] }) {
   return (
     <DialogPanel name="menu" side="left" label="Menu">
       <div className="flex h-full flex-col overflow-y-auto p-5">
@@ -32,25 +32,16 @@ export function MenuDrawer() {
             Home
           </Link>
           {categories.map((category) => (
-            <div key={category.slug} className="border-t border-line py-3">
-              <Link href={`/${category.slug}`} onClick={close} className="block py-2 font-serif text-3xl">
+            <div key={category.href} className="border-t border-line py-3">
+              <Link href={category.href} onClick={close} className="block break-words py-2 font-serif text-3xl">
                 {category.name}
               </Link>
-              <ul>
-                {category.subcategories.map((item) => (
-                  <li key={item.slug}>
-                    <Link
-                      href={`/${category.slug}?type=${item.slug}`}
-                      onClick={close}
-                      className="flex min-h-11 items-center text-secondary-ink transition-colors hover:text-deep"
-                    >
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <SubcategoryList categories={category.children} />
             </div>
           ))}
+          <Link href="/shop" onClick={close} className="block border-t border-line py-5 font-serif text-3xl">
+            Shop all
+          </Link>
         </nav>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {[
@@ -70,5 +61,25 @@ export function MenuDrawer() {
         </div>
       </div>
     </DialogPanel>
+  );
+}
+
+function SubcategoryList({ categories, className = "" }: { categories: CategoryNode[]; className?: string }) {
+  if (!categories.length) return null;
+  return (
+    <ul className={className}>
+      {categories.map((category) => (
+        <li key={category.href}>
+          <Link
+            href={category.href}
+            onClick={close}
+            className="flex min-h-11 items-center text-secondary-ink transition-colors hover:text-deep"
+          >
+            {category.name}
+          </Link>
+          <SubcategoryList categories={category.children} className="ml-1 border-l border-line pl-4 text-sm" />
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,8 +1,16 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { updateTag } from "next/cache";
 import { deleteCategory, saveCategory, type SaveCategoryResult } from "@/lib/categories";
-import { IMAGE_HELP, MAX_IMAGE_BYTES, MAX_META_DESCRIPTION, MAX_META_TITLE, MAX_NAME, slugify } from "@/lib/category-rules";
+import {
+  CATEGORIES_TAG,
+  IMAGE_HELP,
+  MAX_IMAGE_BYTES,
+  MAX_META_DESCRIPTION,
+  MAX_META_TITLE,
+  MAX_NAME,
+  slugify,
+} from "@/lib/category-rules";
 import { readText } from "@/lib/form-data";
 import { requireAdmin } from "@/lib/session";
 import type { CategoryFormState } from "@/types/category";
@@ -61,7 +69,7 @@ export async function submitCategory(_previous: CategoryFormState, formData: For
     return { status: "error", message: "We couldn’t save the category. Please try again in a moment." };
   }
 
-  refresh();
+  updateTag(CATEGORIES_TAG);
   return { status: "success", message: `${name} is saved.` };
 }
 
@@ -78,6 +86,6 @@ export async function removeCategory(id: string): Promise<string | null> {
     return "We couldn’t delete it. Please try again in a moment.";
   }
 
-  refresh();
+  updateTag(CATEGORIES_TAG);
   return null;
 }
