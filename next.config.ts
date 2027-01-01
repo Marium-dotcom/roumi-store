@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
-    // Category pictures can be 4 MB. The default limit for server actions is 1 MB.
+    // Category and product pictures can be 4 MB. The default limit for server actions is 1 MB.
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   images: {

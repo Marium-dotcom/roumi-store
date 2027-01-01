@@ -29,6 +29,7 @@ async function DashboardHome() {
         <p className="mt-2 break-words text-secondary-ink">You’re logged in as {admin.email}.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        <ButtonLink href="/dashboard/products">Products</ButtonLink>
         <ButtonLink href="/dashboard/categories">Categories</ButtonLink>
         <form action={logoutAdmin}>
           <button

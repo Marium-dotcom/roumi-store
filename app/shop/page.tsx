@@ -1,36 +1,51 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CatalogPage } from "@/components/product/catalog-page";
+import { CatalogPage, PageBanner } from "@/components/product/catalog-page";
 import { CategoryLinks } from "@/components/product/category-links";
-import { products } from "@/data/catalog";
+import { ButtonLink } from "@/components/ui/button-link";
+import { EmptyState } from "@/components/ui/empty-state";
 import { categoryHref, childrenOf } from "@/lib/category-tree";
 import { getStoreCategoriesOrNone } from "@/lib/store-categories";
+import { getStoreProducts } from "@/lib/store-products";
 
+const title = "Shop all";
 const description = "Every accessory and beauty essential, all in one place.";
-const everything = { label: "All", href: "/shop", isCurrent: true };
 
-export const metadata: Metadata = { title: "Shop all", description };
+export const metadata: Metadata = { title, description };
 
 export default function ShopPage() {
   return (
+    <Suspense fallback={<ShopFallback />}>
+      <Shop />
+    </Suspense>
+  );
+}
+
+async function Shop() {
+  const [products, categories] = await Promise.all([getStoreProducts(), getStoreCategoriesOrNone()]);
+  const links = childrenOf(categories, null).map((category) => ({ label: category.name, href: categoryHref(category) }));
+  return (
     <CatalogPage
-      title="Shop all"
+      title={title}
       description={description}
       products={products}
-      links={
-        <Suspense fallback={<CategoryLinks links={[everything]} />}>
-          <MainCategoryLinks />
-        </Suspense>
+      links={<CategoryLinks links={[{ label: "All", href: "/shop", isCurrent: true }, ...links]} />}
+      empty={
+        <EmptyState title="Nothing here just yet" text="We’re still filling our shelves. Please come back soon.">
+          <ButtonLink href="/">Back to home</ButtonLink>
+        </EmptyState>
       }
     />
   );
 }
 
-async function MainCategoryLinks() {
-  const categories = childrenOf(await getStoreCategoriesOrNone(), null);
+function ShopFallback() {
   return (
-    <CategoryLinks
-      links={[everything, ...categories.map((category) => ({ label: category.name, href: categoryHref(category) }))]}
-    />
+    <>
+      <PageBanner title={title} description={description} />
+      <div role="status" className="min-h-dvh">
+        <span className="sr-only">Loading</span>
+      </div>
+    </>
   );
 }

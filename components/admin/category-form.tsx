@@ -1,9 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { submitCategory } from "@/actions/categories";
-import { FormField, FormMessage, SubmitButton } from "@/components/ui/form-parts";
+import { Checkbox, FormField, FormMessage, SelectField, SubmitButton, TextAreaField } from "@/components/ui/form-parts";
 import { MAX_LEVELS, MAX_META_DESCRIPTION, MAX_META_TITLE, MAX_NAME, SITE_NAME, slugify } from "@/lib/category-rules";
 import type { CategoryFormState, CategorySummary } from "@/types/category";
 import { ImageField } from "./image-field";
@@ -81,33 +80,21 @@ export function CategoryForm({
           value={fields.name}
           onChange={(event) => update({ name: event.target.value })}
         />
-        <div>
-          <label htmlFor="parent" className="mb-2 block font-medium">
-            Belongs to
-          </label>
-          <div className="relative">
-            <select
-              id="parent"
-              name="parent"
-              value={parent ? fields.parent : ""}
-              onChange={(event) => update({ parent: event.target.value })}
-              aria-invalid={Boolean(state.errors?.parent)}
-              aria-describedby="parent-note"
-              className="h-13 w-full appearance-none text-ellipsis rounded-full border border-line bg-white pl-5 pr-12 transition-colors hover:border-primary aria-invalid:border-deep"
-            >
-              <option value="">Nothing, it’s a main category</option>
-              {places.map((place) => (
-                <option key={place.id} value={place.id}>
-                  {place.trail.join(" › ")}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-5 top-1/2 size-4 -translate-y-1/2 text-deep" />
-          </div>
-          <p id="parent-note" className={`mt-2 px-5 text-sm ${state.errors?.parent ? "font-medium text-deep" : "text-secondary-ink"}`}>
-            {state.errors?.parent ?? "For example, Lipstick belongs to Makeup › Lips."}
-          </p>
-        </div>
+        <SelectField
+          name="parent"
+          label="Belongs to"
+          hint="For example, Lipstick belongs to Makeup › Lips."
+          error={state.errors?.parent}
+          value={parent ? fields.parent : ""}
+          onChange={(event) => update({ parent: event.target.value })}
+        >
+          <option value="">Nothing, it’s a main category</option>
+          {places.map((place) => (
+            <option key={place.id} value={place.id}>
+              {place.trail.join(" › ")}
+            </option>
+          ))}
+        </SelectField>
         <ImageField
           key={savedCount}
           name="image"
@@ -143,6 +130,7 @@ export function CategoryForm({
         <FormField
           name="metaTitle"
           label="Meta title"
+          required={false}
           maxLength={MAX_META_TITLE}
           placeholder={fields.name}
           hint={`${fields.metaTitle.length} characters. Around 45 fits best, as “| ${SITE_NAME}” is added for you. Leave empty to use the name.`}
@@ -150,28 +138,16 @@ export function CategoryForm({
           value={fields.metaTitle}
           onChange={(event) => update({ metaTitle: event.target.value })}
         />
-        <div>
-          <label htmlFor="metaDescription" className="mb-2 block font-medium">
-            Meta description
-          </label>
-          <textarea
-            id="metaDescription"
-            name="metaDescription"
-            rows={3}
-            maxLength={MAX_META_DESCRIPTION}
-            aria-invalid={Boolean(state.errors?.metaDescription)}
-            aria-describedby="metaDescription-note"
-            value={fields.metaDescription}
-            onChange={(event) => update({ metaDescription: event.target.value })}
-            className="w-full rounded-3xl border border-line bg-white px-5 py-3.5 transition-colors hover:border-primary aria-invalid:border-deep"
-          />
-          <p
-            id="metaDescription-note"
-            className={`mt-1 px-5 text-sm ${state.errors?.metaDescription ? "font-medium text-deep" : "text-secondary-ink"}`}
-          >
-            {state.errors?.metaDescription ?? `${fields.metaDescription.length} characters. Between 120 and 155 fits best.`}
-          </p>
-        </div>
+        <TextAreaField
+          name="metaDescription"
+          label="Meta description"
+          rows={3}
+          maxLength={MAX_META_DESCRIPTION}
+          hint={`${fields.metaDescription.length} characters. Between 120 and 155 fits best.`}
+          error={state.errors?.metaDescription}
+          value={fields.metaDescription}
+          onChange={(event) => update({ metaDescription: event.target.value })}
+        />
         <SearchPreview
           name={fields.name}
           path={path}
@@ -189,35 +165,5 @@ export function CategoryForm({
         </div>
       </div>
     </form>
-  );
-}
-
-function Checkbox({
-  name,
-  label,
-  hint,
-  checked,
-  onChange,
-}: {
-  name: string;
-  label: string;
-  hint: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="flex min-h-11 cursor-pointer gap-3 py-2">
-      <input
-        type="checkbox"
-        name={name}
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 size-5 shrink-0 accent-deep"
-      />
-      <span>
-        <span className="block font-medium">{label}</span>
-        <span className="block text-sm text-secondary-ink">{hint}</span>
-      </span>
-    </label>
   );
 }

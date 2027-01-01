@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogPage } from "@/components/product/catalog-page";
 import { CategoryLinks } from "@/components/product/category-links";
-import { products } from "@/data/catalog";
 import { MAX_LEVELS } from "@/lib/category-rules";
 import { categoryHref, childrenOf } from "@/lib/category-tree";
 import { productsInCategory } from "@/lib/products";
 import { getStoreCategories, getStoreCategoriesOrNone } from "@/lib/store-categories";
+import { getStoreProducts } from "@/lib/store-products";
 import type { CategorySummary } from "@/types/category";
 
 type Props = PageProps<"/[...path]">;
@@ -71,7 +71,7 @@ async function CategoryContent({ params }: Pick<Props, "params">) {
       title={category.name}
       description={category.metaDescription}
       crumbs={ancestors.map((item) => ({ label: item.name, href: categoryHref(item) }))}
-      products={productsInCategory(products, categories, category)}
+      products={productsInCategory(await getStoreProducts(), categories, category)}
       links={links && <CategoryLinks links={links} />}
     />
   );

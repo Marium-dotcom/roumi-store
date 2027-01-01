@@ -10,7 +10,11 @@ export const metadata: Metadata = { title: "Categories", robots: { index: false,
 export default function CategoriesPage() {
   return (
     <>
-      <PageBanner title="Categories" description="Add categories and sub-categories, and see how they will look in search results." />
+      <PageBanner
+        title="Categories"
+        description="Add categories and sub-categories, and see how they will look in search results."
+        crumbs={[{ label: "Dashboard", href: "/dashboard" }]}
+      />
       <div className="shell min-h-96 py-10 lg:py-16">
         <Suspense fallback={<p className="text-secondary-ink">One moment…</p>}>
           <Categories />

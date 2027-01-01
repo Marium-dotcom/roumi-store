@@ -4,12 +4,12 @@ import { useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { defaultFilters, filterProducts, priceOptions, sortOptions, type ProductFilters } from "@/lib/products";
-import type { Product } from "@/types/catalog";
+import type { ProductSummary } from "@/types/product";
 import type { ChipOption } from "./filter-chips";
 import { ProductGrid } from "./product-grid";
 
 interface BrowserProps {
-  products: Product[];
+  products: ProductSummary[];
 }
 
 /** Filters live in the URL, so a filtered view can be linked, shared and refreshed. */

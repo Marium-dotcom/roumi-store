@@ -3,8 +3,9 @@ import "server-only";
 import mongoose, { type ClientSession } from "mongoose";
 import { MAX_LEVELS } from "@/lib/category-rules";
 import { connectDatabase } from "@/lib/database";
-import { deleteImage, uploadImage } from "@/lib/image-storage";
+import { discardImage, uploadImage } from "@/lib/image-storage";
 import { CategoryModel } from "@/models/category";
+import { ProductModel } from "@/models/product";
 import type { CategorySummary } from "@/types/category";
 
 // Every function that changes something expects its caller to have run requireAdmin() first.
@@ -127,16 +128,12 @@ export async function saveCategory(
   return "saved";
 }
 
-/** Refuses while there are categories inside, so a whole branch can't vanish with one click. */
-export async function deleteCategory(id: string): Promise<"deleted" | "has-children"> {
+/** Refuses while there is anything inside, so a whole branch or its products can't lose their place with one click. */
+export async function deleteCategory(id: string): Promise<"deleted" | "has-children" | "has-products"> {
   await connectDatabase();
   if (await CategoryModel.exists({ parent: id })) return "has-children";
+  if (await ProductModel.exists({ category: id })) return "has-products";
   const deleted = await CategoryModel.findByIdAndDelete(id);
   if (deleted) await discardImage(deleted.image.key);
   return "deleted";
-}
-
-/** A leftover picture is harmless, so failing to delete one never fails the whole action. */
-async function discardImage(key: string) {
-  await deleteImage(key).catch((error) => console.error("Could not delete an unused image:", error));
 }

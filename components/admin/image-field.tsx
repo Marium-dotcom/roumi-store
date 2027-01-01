@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ImagePlus } from "lucide-react";
-import { IMAGE_HELP, IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/category-rules";
+import { IMAGE_HELP, IMAGE_TYPES } from "@/lib/image-rules";
+import { useChosenImage } from "./use-chosen-image";
 
 /** A picture picker with an instant preview. Remount it with a new key to clear it. */
 export function ImageField({
@@ -12,6 +13,7 @@ export function ImageField({
   error,
   submission,
   currentUrl,
+  shape = "aspect-[4/3]",
 }: {
   name: string;
   label: string;
@@ -20,31 +22,12 @@ export function ImageField({
   submission: unknown;
   /** The saved picture, shown until another one is chosen. */
   currentUrl?: string;
+  /** Aspect ratio class, close to how the store shows the picture. */
+  shape?: string;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [problem, setProblem] = useState("");
+  const { input, preview, problem, choose } = useChosenImage();
   const [answered, setAnswered] = useState<unknown>(null);
   const message = problem || (answered === submission ? "" : error);
-
-  // Free the previous preview when it is replaced or the form goes away.
-  useEffect(() => {
-    if (preview) return () => URL.revokeObjectURL(preview);
-  }, [preview]);
-
-  function choose(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    setProblem("");
-    setAnswered(submission);
-    setPreview(null);
-    if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-      setProblem(`That file won’t work. Use ${IMAGE_HELP}`);
-      if (input.current) input.current.value = "";
-      return;
-    }
-    setPreview(URL.createObjectURL(file));
-  }
 
   return (
     <div>
@@ -52,14 +35,17 @@ export function ImageField({
         {label}
       </p>
       <label
-        className={`group/image relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed bg-blush text-center outline-offset-3 outline-deep transition-colors hover:border-primary has-focus-visible:outline-2 ${message ? "border-deep" : "border-line"}`}
+        className={`group/image relative flex ${shape} cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed bg-blush text-center outline-offset-3 outline-deep transition-colors hover:border-primary has-focus-visible:outline-2 ${message ? "border-deep" : "border-line"}`}
       >
         <input
           ref={input}
           type="file"
           name={name}
           accept={IMAGE_TYPES.join(",")}
-          onChange={choose}
+          onChange={(event) => {
+            setAnswered(submission);
+            choose(event);
+          }}
           aria-labelledby={`${name}-label`}
           aria-describedby={`${name}-note`}
           aria-invalid={Boolean(message)}

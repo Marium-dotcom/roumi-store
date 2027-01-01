@@ -20,6 +20,8 @@ async function detectImageType(file: File): Promise<{ type: string; extension: s
   return null;
 }
 
+export const isSupportedImage = async (file: File) => (await detectImageType(file)) !== null;
+
 /** Uploads to UploadThing. Returns null when the file isn't a JPG, PNG or WebP. */
 export async function uploadImage(file: File, name: string): Promise<StoredImage | null> {
   const detected = await detectImageType(file);
@@ -31,4 +33,9 @@ export async function uploadImage(file: File, name: string): Promise<StoredImage
 
 export async function deleteImage(key: string) {
   await new UTApi().deleteFiles(key);
+}
+
+/** A leftover picture is harmless, so failing to delete one never fails the whole action. */
+export async function discardImage(key: string) {
+  await deleteImage(key).catch((error) => console.error("Could not delete an unused image:", error));
 }

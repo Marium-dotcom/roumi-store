@@ -2,15 +2,16 @@ import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Figtree } from "next/font/google";
 import { Suspense } from "react";
 import { BottomNav, BottomNavFallback } from "@/components/layout/bottom-nav";
+import { CatalogSync } from "@/components/layout/catalog-sync";
 import { CartDrawer } from "@/components/layout/cart-drawer";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { MenuDrawer } from "@/components/layout/menu-drawer";
 import { SearchPanel } from "@/components/layout/search-panel";
 import { Toast } from "@/components/layout/toast";
-import { QuickView } from "@/components/product/quick-view";
 import { categoryNodes } from "@/lib/category-tree";
 import { getStoreCategoriesOrNone } from "@/lib/store-categories";
+import { getStoreProductsOrNull } from "@/lib/store-products";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-bodoni" });
@@ -41,14 +42,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <>
               <BottomNavFallback />
               <MenuDrawer categories={[]} />
+              <SearchPanel categories={[]} />
             </>
           }
         >
           <CategoryMenus />
         </Suspense>
-        <SearchPanel />
         <CartDrawer />
-        <QuickView />
+        <Suspense>
+          <Catalog />
+        </Suspense>
         <Toast />
       </body>
     </html>
@@ -56,11 +59,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 }
 
 async function CategoryMenus() {
-  const categories = categoryNodes(await getStoreCategoriesOrNone());
+  const all = await getStoreCategoriesOrNone();
+  const categories = categoryNodes(all);
   return (
     <>
       <BottomNav categories={categories} />
       <MenuDrawer categories={categories} />
+      <SearchPanel categories={all.map(({ id, name, trail }) => ({ id, name, trail }))} />
     </>
   );
+}
+
+async function Catalog() {
+  return <CatalogSync products={await getStoreProductsOrNull()} />;
 }

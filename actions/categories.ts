@@ -2,16 +2,9 @@
 
 import { updateTag } from "next/cache";
 import { deleteCategory, saveCategory, type SaveCategoryResult } from "@/lib/categories";
-import {
-  CATEGORIES_TAG,
-  IMAGE_HELP,
-  MAX_IMAGE_BYTES,
-  MAX_META_DESCRIPTION,
-  MAX_META_TITLE,
-  MAX_NAME,
-  slugify,
-} from "@/lib/category-rules";
-import { readText } from "@/lib/form-data";
+import { CATEGORIES_TAG, MAX_META_DESCRIPTION, MAX_META_TITLE, MAX_NAME, slugify } from "@/lib/category-rules";
+import { isRecordId, readImage, readText } from "@/lib/form-data";
+import { IMAGE_HELP, MAX_IMAGE_BYTES } from "@/lib/image-rules";
 import { requireAdmin } from "@/lib/session";
 import type { CategoryFormState } from "@/types/category";
 
@@ -35,8 +28,7 @@ export async function submitCategory(_previous: CategoryFormState, formData: For
   const parentId = readText(formData, "parent") || null;
   const metaTitle = readText(formData, "metaTitle").trim();
   const metaDescription = readText(formData, "metaDescription").trim();
-  const image = formData.get("image");
-  const newImage = image instanceof File && image.size > 0 ? image : null;
+  const newImage = readImage(formData, "image");
 
   const errors: CategoryFormState["errors"] = {};
   if (!name) errors.name = "Enter a name.";
@@ -76,11 +68,12 @@ export async function submitCategory(_previous: CategoryFormState, formData: For
 /** Returns an explanation when the category can't be deleted. */
 export async function removeCategory(id: string): Promise<string | null> {
   await requireAdmin();
-  // Arguments come from the browser, so they can be anything.
-  if (typeof id !== "string" || !/^[0-9a-f]{24}$/.test(id)) return "This category can’t be found.";
+  if (!isRecordId(id)) return "This category can’t be found.";
 
   try {
-    if ((await deleteCategory(id)) === "has-children") return "Move or delete the categories inside it first.";
+    const result = await deleteCategory(id);
+    if (result === "has-children") return "Move or delete the categories inside it first.";
+    if (result === "has-products") return "Move or delete the products inside it first.";
   } catch (error) {
     console.error("Deleting a category failed:", error);
     return "We couldn’t delete it. Please try again in a moment.";
