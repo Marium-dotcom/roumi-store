@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/session";
 import type { CategoryFormState } from "@/types/category";
 
 /** Addresses already used by other pages. Only main categories can clash with them. */
-const RESERVED_SLUGS = new Set(["account", "dashboard", "login", "register", "shop", "wishlist"]);
+const RESERVED_SLUGS = new Set(["account", "checkout", "dashboard", "login", "order", "register", "shop", "wishlist"]);
 
 const problems: Record<Exclude<SaveCategoryResult, "saved">, Omit<CategoryFormState, "status">> = {
   "name-taken": { errors: { name: "You already have a category with this name in the same place." } },

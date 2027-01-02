@@ -13,11 +13,12 @@ export const MAX_COLOR_NAME = 40;
 export const MAX_PRICE = 1_000_000;
 export const MAX_STOCK = 100_000;
 
+/** Turns Arabic digits into the ones JavaScript reads. */
+export const toLatinDigits = (text: string) => text.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
+
 /** Turns Arabic digits and separators into the ones JavaScript reads. */
 const toPlainNumber = (text: string) =>
-  text
-    .trim()
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+  toLatinDigits(text.trim())
     .replaceAll("٫", ".")
     .replaceAll("٬", ",");
 

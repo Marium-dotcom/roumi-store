@@ -2,29 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { DialogPanel, PanelCloseButton } from "@/components/ui/dialog-panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/site";
-import { findBagItem, formatPrice, productHref, type BagItem } from "@/lib/products";
-import { closePanel, setQuantity, useStore } from "@/lib/store";
-
-interface CartLine {
-  item: BagItem;
-  quantity: number;
-}
+import { formatPrice, productHref } from "@/lib/products";
+import { closePanel, setQuantity, useBag, type BagLine } from "@/lib/store";
 
 export function CartDrawer() {
-  const cart = useStore((state) => state.cart);
-  const products = useStore((state) => state.products);
-  const catalog = useStore((state) => state.catalog);
-  const lines = Object.entries(cart).flatMap(([key, quantity]): CartLine[] => {
-    const item = findBagItem(products, key);
-    return item ? [{ item, quantity }] : [];
-  });
+  const { lines, isWaiting, catalog } = useBag();
   const subtotal = lines.reduce((sum, { item, quantity }) => sum + item.price * quantity, 0);
-  const isWaiting = !lines.length && Object.keys(cart).length > 0 && catalog !== "ready";
 
   return (
     <DialogPanel name="cart" side="right" label="Shopping bag">
@@ -89,9 +76,9 @@ function ShippingProgress({ subtotal }: { subtotal: number }) {
   );
 }
 
-function CartRow({ item, quantity }: CartLine) {
+function CartRow({ item, quantity }: BagLine) {
   const { product, color } = item;
-  const name = color ? `${product.name}, ${color.name}` : product.name;
+  const name = color?.name ? `${product.name}, ${color.name}` : product.name;
 
   /** Removing a row removes the focused button, so hand focus to the drawer first. */
   function changeQuantity(event: React.MouseEvent, next: number) {
@@ -160,24 +147,19 @@ function CartRow({ item, quantity }: CartLine) {
 }
 
 function CartSummary({ subtotal }: { subtotal: number }) {
-  const [notice, setNotice] = useState(false);
   return (
     <div className="border-t border-line p-6">
       <p className="flex items-baseline justify-between">
         <span>Subtotal</span>
         <span className="font-serif text-2xl tabular-nums">{formatPrice(subtotal)}</span>
       </p>
-      {/* TODO: connect to a payment provider and link to the real checkout. */}
-      <button
-        type="button"
-        onClick={() => setNotice(true)}
-        className="mt-4 min-h-13 w-full rounded-full bg-deep font-semibold text-white transition-colors hover:bg-ink"
+      <Link
+        href="/checkout"
+        onClick={() => closePanel()}
+        className="mt-4 grid min-h-13 w-full place-items-center rounded-full bg-deep font-semibold text-white transition-colors hover:bg-ink"
       >
         Checkout
-      </button>
-      <p role="status" className="mt-3 min-h-5 text-center text-sm text-secondary-ink">
-        {notice && "Checkout isn’t open yet. Your bag is saved on this device."}
-      </p>
+      </Link>
     </div>
   );
 }

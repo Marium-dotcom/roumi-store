@@ -10,9 +10,12 @@ export const formatPrice = (amount: number) => `EGP ${number.format(amount)}`;
 export const productHref = (product: ProductSummary, color = firstColor(product)) =>
   `/shop/${encodeURIComponent(product.slug)}${color ? `/${encodeURIComponent(color.slug)}` : ""}`;
 
+/** What a color is called. Without a name of its own, it has the product's name. */
+export const colorName = (product: ProductSummary, color: ProductColor) => color.name || product.name;
+
 /** Such as "Velvet Lipstick in Nude". */
 export const productTitle = (product: ProductSummary, color?: ProductColor) =>
-  color ? `${product.name} in ${color.name}` : product.name;
+  color?.name ? `${product.name} in ${color.name}` : product.name;
 
 /** Reads a part of an address the way slugs are written. Null when it isn't valid. */
 export function readSlug(part: string): string | null {
@@ -44,18 +47,14 @@ function pricesOf(product: ProductSummary): Pricing[] {
   return (available.length ? available : product.colors).map((color) => colorPricing(product, color));
 }
 
-/** What a product card shows: the lowest price, and whether other colors cost more. */
+/** A product summed up in one price: the lowest, and whether other colors cost more. */
 export function cardPricing(product: ProductSummary): Pricing & { varies: boolean } {
   const prices = pricesOf(product).toSorted((a, b) => a.price - b.price);
   return { ...prices[0], varies: prices[0].price !== prices[prices.length - 1].price };
 }
 
-/** The biggest discount, and whether other colors have a different one. */
-export function cardDiscount(product: ProductSummary): { percent: number; varies: boolean } {
-  const discounts = pricesOf(product).map(discountPercent);
-  const percent = Math.max(...discounts);
-  return { percent, varies: discounts.some((discount) => discount !== percent) };
-}
+/** The biggest discount among the colors, in percent. */
+const biggestDiscount = (product: ProductSummary) => Math.max(...pricesOf(product).map(discountPercent));
 
 /** One choice a customer can put in the bag: a product, in one of its colors if it has any. */
 export interface BagItem extends Pricing {
@@ -114,14 +113,14 @@ export const defaultFilters: ProductFilters = { price: "all", sort: "newest", de
 const sorters: Record<string, (a: ProductSummary, b: ProductSummary) => number> = {
   "price-asc": (a, b) => cardPricing(a).price - cardPricing(b).price,
   "price-desc": (a, b) => cardPricing(b).price - cardPricing(a).price,
-  discount: (a, b) => cardDiscount(b).percent - cardDiscount(a).percent,
+  discount: (a, b) => biggestDiscount(b) - biggestDiscount(a),
 };
 
 /** Expects the newest products first, which is also the order without a sorter. */
 export function filterProducts(products: ProductSummary[], filters: ProductFilters): ProductSummary[] {
   const range = priceOptions.find((option) => option.value === filters.price) ?? priceOptions[0];
   const result = products.filter(
-    (product) => range.matches(cardPricing(product).price) && (!filters.deals || cardDiscount(product).percent > 0),
+    (product) => range.matches(cardPricing(product).price) && (!filters.deals || biggestDiscount(product) > 0),
   );
   const sorter = sorters[filters.sort];
   return sorter ? result.toSorted(sorter) : result;

@@ -27,11 +27,14 @@ export interface ColorDraft {
  */
 export function ColorFields({
   colors,
+  productName,
   productPrice,
   error,
   onChange,
 }: {
   colors: ColorDraft[];
+  /** Shown where a color has no name of its own. */
+  productName: string;
   /** Shown where a color has no price of its own. */
   productPrice: string;
   error?: string;
@@ -50,8 +53,8 @@ export function ColorFields({
     <fieldset aria-describedby="colors-note" className="min-w-0">
       <legend className="font-medium">Colors</legend>
       <p id="colors-note" className="mb-4 mt-1 text-sm text-secondary-ink">
-        For one product in several shades, such as a lipstick. A color uses the product’s picture, price and
-        description unless you give it its own. Leave this empty if there’s only one.
+        For one product in several shades, such as a lipstick. A color uses the product’s name, picture, price
+        and description unless you give it its own. Leave this empty if there’s only one.
       </p>
       {colors.length > 0 && (
         <ul className="mb-4 flex flex-col gap-3">
@@ -60,6 +63,7 @@ export function ColorFields({
               key={color.key}
               color={color}
               position={index + 1}
+              productName={productName}
               productPrice={productPrice}
               onChange={(patch) => onChange(colors.map((item) => (item === color ? { ...item, ...patch } : item)))}
               onRemove={() => {
@@ -91,12 +95,14 @@ export function ColorFields({
 function ColorRow({
   color,
   position,
+  productName,
   productPrice,
   onChange,
   onRemove,
 }: {
   color: ColorDraft;
   position: number;
+  productName: string;
   productPrice: string;
   onChange: (patch: Partial<ColorDraft>) => void;
   onRemove: () => void;
@@ -139,14 +145,14 @@ function ColorRow({
         />
         <input
           name="colorName"
-          aria-label={`Name of color ${position}`}
+          aria-label={`Name of color ${position}, optional`}
           autoFocus={!color.id}
           autoComplete="off"
           maxLength={MAX_COLOR_NAME}
-          placeholder="Color name"
+          placeholder={productName.trim() || "Same as the product"}
           value={color.name}
           onChange={(event) => onChange({ name: event.target.value })}
-          className="h-11 w-full min-w-0 flex-1 rounded-full border border-line bg-white px-4 transition-colors hover:border-primary"
+          className="h-11 w-full min-w-0 flex-1 rounded-full border border-line bg-white px-4 transition-colors placeholder:text-secondary-ink hover:border-primary"
         />
         <button
           type="button"

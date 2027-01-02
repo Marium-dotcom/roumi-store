@@ -6,21 +6,21 @@ export function ProductBadge({
   className = "",
 }: {
   soldOut: boolean;
-  discount: { percent: number; varies: boolean };
+  /** In percent, or 0 without one. */
+  discount: number;
   isNew: boolean;
   className?: string;
 }) {
-  if (!soldOut && !discount.percent && !isNew) return null;
-  const style = soldOut ? "bg-ink text-white" : discount.percent ? "bg-deep text-white" : "bg-white text-deep";
+  if (!soldOut && !discount && !isNew) return null;
+  const style = soldOut ? "bg-ink text-white" : discount ? "bg-deep text-white" : "bg-white text-deep";
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${style} ${className}`}>
       {soldOut ? (
         "Sold out"
-      ) : discount.percent ? (
+      ) : discount ? (
         <>
           <span className="sr-only">Discount: </span>
-          {discount.varies ? "Up to " : "-"}
-          {discount.percent}%
+          -{discount}%
         </>
       ) : (
         "New"

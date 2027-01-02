@@ -1,34 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Bow } from "@/components/brand/decor";
 import { categoryHref, childrenOf } from "@/lib/category-tree";
 import { getStoreCategoriesOrNone } from "@/lib/store-categories";
 
-/** The layout depends on how many main categories there are: one wide picture, staggered pairs, or a grid. */
+/** The layout depends on how many main categories there are: one wide picture, pairs, or a grid. */
 const layouts = {
   one: {
     grid: "",
-    card: "",
-    picture: "md:aspect-[2/1]",
-    title: "lg:px-8 md:text-4xl lg:text-6xl xl:text-7xl",
+    card: "md:aspect-[2/1]",
+    title: "lg:text-8xl",
     sizes: "100vw",
   },
   pairs: {
-    grid: "md:grid-cols-2 md:gap-6 lg:gap-10",
-    card: "md:even:mt-24",
-    picture: "lg:aspect-square",
-    title: "lg:px-8 md:text-4xl lg:text-6xl xl:text-7xl",
+    grid: "md:grid-cols-2",
+    card: "lg:aspect-[8/9]",
+    title: "md:text-5xl lg:text-7xl xl:text-8xl",
     sizes: "(min-width: 768px) 50vw, 100vw",
   },
   many: {
-    grid: "md:grid-cols-2 md:gap-x-6 lg:grid-cols-3 lg:gap-x-8",
+    grid: "md:grid-cols-2 lg:grid-cols-3",
     card: "",
-    picture: "lg:aspect-square",
-    title: "md:text-4xl lg:px-5 lg:text-[1.75rem] xl:px-6 xl:text-4xl",
+    title: "md:text-5xl xl:text-6xl",
     sizes: "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw",
   },
 };
 
+/** Posters with the name inside the picture, over a rosy fade that makes any picture match the store. */
 export async function CategoryShowcase() {
   const all = await getStoreCategoriesOrNone();
   const categories = childrenOf(all, null);
@@ -37,60 +36,62 @@ export async function CategoryShowcase() {
 
   return (
     <section aria-label="Shop by category" className="shell py-16 lg:py-24">
-      <div className={`grid grid-cols-[minmax(0,1fr)] gap-12 ${layout.grid}`}>
-        {categories.map((category, index) => {
+      <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6 ${layout.grid}`}>
+        {categories.map((category) => {
           const inside = childrenOf(all, category.id);
           return (
-            <article key={category.id} className={layout.card}>
-              <Link href={categoryHref(category)} className="group/category relative block min-w-0">
-                <div
-                  className={`relative aspect-[4/4.6] overflow-hidden rounded-[2rem] bg-soft ${layout.picture} ${
-                    index % 2 === 0 ? "rounded-tl-[11rem] lg:rounded-tl-[17rem]" : "rounded-br-[11rem] lg:rounded-br-[17rem]"
-                  }`}
-                >
-                  <Image
-                    src={category.imageUrl}
-                    alt=""
-                    fill
-                    sizes={layout.sizes}
-                    className="object-cover transition-transform duration-1000 ease-out group-hover/category:scale-105"
-                  />
-                  {category.isNewlyAdded && (
-                    <span className="absolute right-5 top-5 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-deep">New</span>
-                  )}
-                </div>
-                <div className="relative -mt-12 flex items-end justify-between gap-2 pl-5 pr-1 sm:-mt-14 sm:pl-7 lg:-mt-[4.5rem]">
-                  <h2
-                    className={`min-w-0 break-words rounded-t-[2rem] bg-white px-5 pb-4 pt-4 font-serif text-[clamp(1.75rem,18vw-1.85rem,2.6rem)] leading-none tracking-tight sm:px-6 lg:pt-5 ${layout.title}`}
+            <article
+              key={category.id}
+              className={`group/category relative isolate flex aspect-4/5 flex-col justify-end overflow-hidden rounded-[2rem] bg-soft text-white transition-shadow duration-500 hover:shadow-bloom sm:rounded-[2.5rem] ${layout.card}`}
+            >
+              <Image
+                src={category.imageUrl}
+                alt=""
+                fill
+                sizes={layout.sizes}
+                className="-z-10 object-cover transition-transform duration-1000 ease-out group-hover/category:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-linear-to-t from-deep from-8% via-deep/75 via-38% to-transparent to-70%"
+              />
+              {category.isNewlyAdded && (
+                <span className="absolute left-5 top-5 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-deep sm:left-7 sm:top-7">New</span>
+              )}
+              <div className="flex flex-col items-center px-5 pb-8 text-center sm:px-8 lg:pb-12">
+                <Bow className="w-10 group-hover/category:animate-wiggle lg:w-12" />
+                <h2 className={`mt-3 max-w-full break-words font-serif text-[clamp(2.5rem,14vw,4.5rem)] italic leading-none tracking-tight ${layout.title}`}>
+                  <Link
+                    href={categoryHref(category)}
+                    className="outline-none after:absolute after:inset-0 after:rounded-[2rem] focus-visible:after:outline-3 focus-visible:after:-outline-offset-8 focus-visible:after:outline-white sm:after:rounded-[2.5rem]"
                   >
                     {category.name}
-                  </h2>
+                  </Link>
+                </h2>
+                <div className="mt-6 flex max-w-full flex-wrap justify-center gap-2.5 lg:mt-8">
+                  {/* Part of the link that covers the picture. */}
                   <span
                     aria-hidden="true"
-                    className={`grid size-13 shrink-0 place-items-center rounded-full bg-deep text-white transition-[background-color,rotate] duration-500 group-hover/category:rotate-45 group-hover/category:bg-ink lg:size-16 ${layout === layouts.pairs && index % 2 ? "md:translate-y-8" : ""}`}
+                    className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 font-semibold text-deep transition-colors duration-300 group-hover/category:bg-blush"
                   >
-                    <ArrowUpRight className="size-6" />
+                    Shop now
+                    <ArrowRight className="size-4.5 transition-transform duration-300 group-hover/category:translate-x-1" />
                   </span>
+                  {inside.length > 0 && (
+                    <ul className="contents">
+                      {inside.map((item) => (
+                        <li key={item.id} className="relative z-10 max-w-full">
+                          <Link
+                            href={categoryHref(item)}
+                            className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-white bg-deep/40 px-5 py-2 font-medium outline-white transition-colors duration-300 hover:bg-white hover:text-deep"
+                          >
+                            {item.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              </Link>
-              <div className="">
-                {/* {category.metaDescription && (
-                  <p className="mt-1 max-w-md px-5 text-secondary-ink sm:px-7 lg:text-lg">{category.metaDescription}</p>
-                )} */}
-                {inside.length > 0 && (
-                  <ul className="mt-4 flex flex-wrap gap-2 px-5 sm:px-7">
-                    {inside.map((item) => (
-                      <li key={item.id} className="max-w-full">
-                        <Link
-                          href={categoryHref(item)}
-                          className="inline-flex min-h-11 items-center rounded-full bg-blush px-5 py-2 text-sm font-medium transition-colors duration-300 hover:bg-deep hover:text-white"
-                        >
-                          {item.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             </article>
           );
@@ -101,9 +102,11 @@ export async function CategoryShowcase() {
 }
 
 export function CategoryShowcaseFallback() {
+  const poster = "aspect-4/5 rounded-[2rem] bg-soft sm:rounded-[2.5rem] lg:aspect-[8/9]";
   return (
-    <div aria-hidden="true" className="shell py-16 lg:py-24">
-      <div className="aspect-[4/4.6] rounded-[2rem] rounded-tl-[11rem] bg-blush md:aspect-[2/1] lg:rounded-tl-[17rem]" />
+    <div aria-hidden="true" className="shell grid gap-4 py-16 sm:gap-6 md:grid-cols-2 lg:py-24">
+      <div className={poster} />
+      <div className={`${poster} max-md:hidden`} />
     </div>
   );
 }

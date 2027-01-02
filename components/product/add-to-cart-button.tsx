@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ShoppingBag } from "lucide-react";
+import { Heart } from "lucide-react";
+import { Bow, Sparkle } from "@/components/brand/decor";
 import type { BagItem } from "@/lib/products";
 import { addToCart } from "@/lib/store";
-import { compactButton, compactLabel } from "./compact-button";
 
-/** "compact" is a round button that opens into a pill when its card is hovered. */
-export function AddToCartButton({ item, variant }: { item: BagItem; variant: "compact" | "full" }) {
+const sizes = {
+  small: "min-h-11 gap-2 px-2 py-2 text-sm sm:text-[0.95rem]",
+  large: "min-h-14 gap-3 px-6 py-3 text-lg",
+};
+
+/** A candy-like button with a bow. It sinks onto its darker edge when pressed. */
+export function AddToCartButton({ item, size = "small" }: { item: BagItem; size?: keyof typeof sizes }) {
   const [added, setAdded] = useState(0);
 
   useEffect(() => {
@@ -16,9 +21,7 @@ export function AddToCartButton({ item, variant }: { item: BagItem; variant: "co
     return () => clearTimeout(timer);
   }, [added]);
 
-  const Icon = added ? Check : ShoppingBag;
-  const compact = variant === "compact";
-  const name = item.color ? `${item.product.name}, ${item.color.name},` : item.product.name;
+  const name = item.color?.name ? `${item.product.name}, ${item.color.name},` : item.product.name;
 
   return (
     <button
@@ -27,14 +30,18 @@ export function AddToCartButton({ item, variant }: { item: BagItem; variant: "co
       onClick={() => {
         if (addToCart(item)) setAdded((count) => count + 1);
       }}
-      className={
-        compact
-          ? compactButton
-          : "inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full bg-deep px-8 font-semibold text-white transition-colors duration-300 hover:bg-ink"
-      }
+      className={`group/button relative flex w-full items-center justify-center rounded-full bg-deep font-semibold text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.35),0_4px_0_#96184c] transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[inset_0_2px_0_rgb(255_255_255/0.35),0_6px_0_#96184c] active:translate-y-1 active:shadow-[inset_0_2px_0_rgb(255_255_255/0.35),0_0_0_#96184c] ${sizes[size]}`}
     >
-      <Icon key={added} aria-hidden="true" className={`size-5 shrink-0 ${added ? "animate-pop" : ""}`} strokeWidth={1.75} />
-      <span className={compact ? compactLabel : ""}>{added ? "Added" : "Add to Cart"}</span>
+      {added ? (
+        <>
+          <Heart key={added} aria-hidden="true" className="size-5 shrink-0 animate-pop fill-current" />
+          <Sparkle className="absolute -top-2 left-4 w-4 animate-twinkle text-primary" />
+          <Sparkle className="absolute -top-1.5 right-5 w-3 animate-twinkle text-primary [animation-delay:0.6s]" />
+        </>
+      ) : (
+        <Bow className="w-5 shrink-0 group-hover/button:animate-wiggle" />
+      )}
+      <span>{added ? "Added" : "Add to Cart"}</span>
     </button>
   );
 }

@@ -3,16 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { ShoppingBag } from "lucide-react";
-import { bagItem, cardDiscount, cardPricing, discountPercent, isSoldOut, productHref } from "@/lib/products";
+import { bagItem, colorName, discountPercent, firstColor, productHref } from "@/lib/products";
 import type { ProductColor, ProductSummary } from "@/types/product";
 import { AddToCartButton } from "./add-to-cart-button";
-import { compactButton, compactLabel } from "./compact-button";
 import { Price } from "./price";
 import { ProductBadge } from "./product-badge";
 import { WishlistButton } from "./wishlist-button";
 
-/** Sums up all the colors until one is chosen. Then everything on the card is about that color. */
+/** Everything on the card is about one color: the first that can be bought, until another is chosen. */
 export function ProductCard({
   product,
   sizes = "(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw",
@@ -21,15 +19,15 @@ export function ProductCard({
   sizes?: string;
 }) {
   const [colorId, setColorId] = useState<string>();
-  const color = product.colors.find((item) => item.id === colorId);
+  const color = product.colors.find((item) => item.id === colorId) ?? firstColor(product);
   const item = bagItem(product, color);
   const href = productHref(product, color);
-  const soldOut = color ? item.limit === 0 : isSoldOut(product);
+  const soldOut = item.limit === 0;
 
   return (
-    <article className="group/card relative flex h-full flex-col">
-      <div className="relative isolate aspect-4/5 overflow-hidden rounded-[1.5rem] bg-blush ring-1 ring-inset ring-line/60 transition-shadow duration-500 group-hover/card:shadow-bloom sm:rounded-[2rem]">
-        {/* Multiply lets white studio backdrops take on the blush tint. */}
+    <article className="group/card relative isolate flex h-full flex-col rounded-[1.5rem] bg-blush ring-1 ring-line transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-bloom sm:rounded-[2rem]">
+      <div className="relative isolate aspect-4/5 overflow-hidden rounded-t-[1.5rem] bg-soft sm:rounded-t-[2rem]">
+        {/* Multiply lets white studio backdrops take on the pink tint. */}
         <Image
           src={item.imageUrl}
           alt=""
@@ -39,36 +37,37 @@ export function ProductCard({
         />
         <ProductBadge
           soldOut={soldOut}
-          discount={color ? { percent: discountPercent(item), varies: false } : cardDiscount(product)}
+          discount={discountPercent(item)}
           isNew={product.isNewlyAdded}
           className="absolute left-3 top-3 sm:left-4 sm:top-4"
         />
+        {/* The card's own color, so the picture ends in a lace edge. */}
+        <span aria-hidden="true" className="scallop-top absolute inset-x-0 -bottom-px text-blush" />
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-4">
-        <h3 className="break-words text-[0.95rem] font-medium leading-snug sm:text-base">
-          <Link href={href} className="after:absolute after:inset-0 after:rounded-[2rem]">
-            {product.name}
+      <div className="flex flex-1 flex-col items-center gap-1.5 px-2.5 pb-4 pt-2 text-center sm:px-4 sm:pb-5">
+        <h3 className="max-w-full break-words font-serif text-lg leading-tight transition-colors duration-300 group-hover/card:text-deep sm:text-xl">
+          <Link href={href} className="after:absolute after:inset-0 after:rounded-[1.5rem] sm:after:rounded-[2rem]">
+            {color ? colorName(product, color) : product.name}
           </Link>
         </h3>
-        <Price pricing={color ? item : cardPricing(product)} className="text-[0.95rem] sm:text-base" />
+        <Price pricing={item} className="justify-center text-[0.95rem] sm:text-base" />
         {product.colors.length > 0 && <ColorDots product={product} chosen={color} onChoose={setColorId} />}
+        {/* Above the link that covers the card, and level across a row of cards. */}
+        <div className="relative z-10 mt-auto w-full pt-2">
+          {soldOut ? (
+            // The badge already says this to screen readers.
+            <span
+              aria-hidden="true"
+              className="flex min-h-11 items-center justify-center rounded-full bg-soft px-2 text-sm font-semibold text-secondary-ink"
+            >
+              Sold out
+            </span>
+          ) : (
+            <AddToCartButton key={item.key} item={item} />
+          )}
+        </div>
       </div>
-      {/* Overlay matching the photo area, above the link that covers the card. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-4/5 *:pointer-events-auto">
-        <WishlistButton product={product} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
-        {!soldOut && (
-          <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3">
-            {product.colors.length && !color ? (
-              <Link href={href} aria-label={`Choose a color of ${product.name}`} className={compactButton}>
-                <ShoppingBag aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-                <span className={compactLabel}>Choose color</span>
-              </Link>
-            ) : (
-              <AddToCartButton key={item.key} item={item} variant="compact" />
-            )}
-          </div>
-        )}
-      </div>
+      <WishlistButton product={product} className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3" />
     </article>
   );
 }
@@ -76,7 +75,7 @@ export function ProductCard({
 const MAX_DOTS = 5;
 
 function ColorDots({
-  product: { name, colors },
+  product,
   chosen,
   onChoose,
 }: {
@@ -86,16 +85,17 @@ function ColorDots({
 }) {
   // The same product can be on a page twice, and each card needs its own group.
   const group = useId();
+  const { name, colors } = product;
   const hidden = colors.length - MAX_DOTS;
   return (
     // Above the link that covers the card.
-    <fieldset className="relative z-10 -ml-1.5 w-fit min-w-0">
+    <fieldset className="relative z-10 w-fit min-w-0">
       <legend className="sr-only">Color of {name}</legend>
-      <div className="flex flex-wrap items-center">
-        {colors.slice(0, MAX_DOTS).map((color) => (
+      <div className="flex flex-wrap items-center justify-center">
+        {colors.slice(0, MAX_DOTS).map((color, index) => (
           <label
             key={color.id}
-            title={color.name}
+            title={colorName(product, color)}
             className="relative grid size-7 cursor-pointer place-items-center rounded-full border-2 border-transparent outline-deep transition-colors hover:border-line has-checked:border-deep has-focus-visible:outline-2"
           >
             <input
@@ -107,7 +107,7 @@ function ColorDots({
               className="sr-only"
             />
             <span className="sr-only">
-              {color.name}
+              {color.name || `${name}, color ${index + 1}`}
               {color.stock === 0 && ", sold out"}
             </span>
             <span

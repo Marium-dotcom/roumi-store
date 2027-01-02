@@ -94,8 +94,8 @@ function PriceAndStock({ product }: { product: ProductSummary }) {
       <p className="text-sm text-secondary-ink">{describeStock(product)}</p>
       {colors.length > 0 && (
         <ul aria-label="Colors" className="mt-1.5 flex flex-wrap gap-1.5">
-          {colors.map((color) => {
-            const details = `${color.name}, ${formatPrice(colorPricing(product, color).price)}, ${stockText(color.stock)}`;
+          {colors.map((color, index) => {
+            const details = `${color.name || `Color ${index + 1}`}, ${formatPrice(colorPricing(product, color).price)}, ${stockText(color.stock)}`;
             return (
               <li
                 key={color.id}
@@ -120,7 +120,7 @@ function describeStock({ stock, colors }: ProductSummary): string {
   const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
   if (!colors.length) return capitalize(stockText(stock));
   const list = (title: string, amount: number | null) => {
-    const names = colors.filter((color) => color.stock === amount).map((color) => color.name);
+    const names = colors.flatMap((color, index) => (color.stock === amount ? color.name || `Color ${index + 1}` : []));
     return names.length ? `${title}: ${names.join(", ")}` : "";
   };
   const total = colors.reduce((sum, color) => sum + (color.stock ?? 0), 0);

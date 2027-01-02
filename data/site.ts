@@ -2,6 +2,9 @@ import type { Review } from "@/types/catalog";
 
 export const FREE_SHIPPING_THRESHOLD = 999;
 
+/** TODO before launch: what delivery costs below the threshold, in EGP. While null, customers read that you will confirm it by phone. */
+export const DELIVERY_FEE: number | null = null;
+
 export const announcements = ["Free Shipping on Orders Over EGP 999", "Easy Returns", "Secure Payment"];
 
 /** TODO before launch: replace with the real domain. Shown in the search preview. */

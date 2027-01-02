@@ -19,9 +19,9 @@ export default function HomePage() {
       <Bestsellers />
       <DealsBanner />
       <NewArrivals />
-      <Suspense>
+      {/* <Suspense>
         <Trending />
-      </Suspense>
+      </Suspense> */}
       <Reviews />
       <SocialGallery />
       <Newsletter />

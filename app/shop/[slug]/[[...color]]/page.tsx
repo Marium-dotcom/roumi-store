@@ -88,9 +88,9 @@ async function Product({ params }: Pick<Props, "params">) {
 
 function ProductFallback() {
   return (
-    <div role="status" className="grid gap-8 pt-15 md:grid-cols-2 md:gap-10 lg:gap-20">
+    <div role="status" className="grid gap-12 pt-23 md:grid-cols-2 md:gap-8 lg:gap-16">
       <span className="sr-only">Loading</span>
-      <div className="aspect-4/5 rounded-[2rem] rounded-tl-[7rem] bg-blush lg:rounded-tl-[11rem]" />
+      <div className="aspect-4/5 rounded-[2rem] bg-soft sm:rounded-[2.5rem]" />
     </div>
   );
 }

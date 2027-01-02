@@ -178,6 +178,7 @@ export function ProductForm({
         />
         <ColorFields
           colors={fields.colors}
+          productName={fields.name}
           productPrice={fields.price}
           error={state.errors?.colors}
           onChange={(colors) => update({ colors })}

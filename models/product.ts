@@ -27,7 +27,8 @@ const productSchema = new mongoose.Schema(
     /** Shades of the same product. Empty when it comes in one color. */
     colors: [
       {
-        name: { type: String, required: true, trim: true, maxlength: 40 },
+        /** Empty when it uses the product's name. */
+        name: { type: String, default: "", trim: true, maxlength: 40 },
         hex: { type: String, required: true, match: /^#[0-9a-f]{6}$/ },
         /** Null when it uses the product's own picture. */
         image: { type: imageSchema, default: null },

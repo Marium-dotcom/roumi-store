@@ -1,71 +1,62 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { Bow, Sparkle } from "@/components/brand/decor";
 import { ButtonLink } from "@/components/ui/button-link";
 import { categoryHref, childrenOf } from "@/lib/category-tree";
 import { getStoreCategoriesOrNone } from "@/lib/store-categories";
 import type { CategorySummary } from "@/types/category";
 
-const MAX_WINDOWS = 4;
+const MAX_PHOTOS = 4;
 
-/** Columns from tablets up. With three, the middle window is the tallest. */
-const columns: Record<number, string> = {
-  2: "md:mx-auto md:max-w-4xl md:grid-cols-2 lg:gap-x-14",
-  3: "md:grid-cols-[1fr_1.22fr_1fr] lg:gap-x-12",
-  4: "md:grid-cols-4 lg:gap-x-8",
-};
+/** Each photo leans its own way, and every other one hangs a little lower. */
+const leans = ["-rotate-3", "rotate-2 md:mt-10", "-rotate-2", "rotate-3 md:mt-10"];
 
 /** Shows the first categories marked as featured, or nothing when there are none. */
 export async function Trending() {
   const all = await getStoreCategoriesOrNone();
-  const featured = all.filter((category) => category.isFeatured).slice(0, MAX_WINDOWS);
+  const featured = all.filter((category) => category.isFeatured).slice(0, MAX_PHOTOS);
   if (!featured.length) return null;
 
   return (
     <section
       aria-labelledby="trending"
-      className="relative overflow-hidden bg-linear-to-b from-blush to-soft py-16 lg:py-28"
+      className="relative overflow-hidden bg-soft bg-[radial-gradient(#fff_3px,transparent_3.5px)] bg-size-[2.25rem_2.25rem] py-16 lg:py-28"
     >
-      <Sparkle className="absolute left-[6%] top-24 w-6 animate-twinkle text-primary/60" />
+      <Sparkle className="absolute left-[6%] top-24 w-6 max-sm:hidden animate-twinkle text-primary/60" />
       <Sparkle className="absolute right-[8%] top-40 w-4 animate-twinkle text-primary/60 [animation-delay:1.2s]" />
       {featured.length === 1 ? (
         <Spotlight category={featured[0]} inside={childrenOf(all, featured[0].id)} />
       ) : (
-        <WindowRow categories={featured} />
+        <PhotoWall categories={featured} />
       )}
     </section>
   );
 }
 
-function WindowRow({ categories }: { categories: CategorySummary[] }) {
+function PhotoWall({ categories }: { categories: CategorySummary[] }) {
   return (
     <div className="shell">
       <div className="text-center">
-        <h2 id="trending" className="font-serif text-[2.35rem] leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+        <h2 id="trending" className="font-serif text-5xl italic leading-none tracking-tight text-deep sm:text-6xl lg:text-7xl">
           Trending Now
         </h2>
-        <p className="mt-3 text-secondary-ink">What we can’t stop wearing.</p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 font-medium text-secondary-ink shadow-petal">
+          What we can’t stop wearing
+          <Heart aria-hidden="true" className="size-4 fill-primary text-primary" />
+        </p>
       </div>
-      {/* Swipes sideways on phones, with space at the top for the bows. From tablets up, pictures and captions share rows, so every picture stands on the same line. */}
-      <ul
-        className={`no-scrollbar -mx-[clamp(1rem,4vw,2.5rem)] mt-4 flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,2.5rem)] gap-5 overflow-x-auto px-[clamp(1rem,4vw,2.5rem)] pb-2 pt-8 md:mx-0 md:mt-8 md:grid md:gap-y-0 md:overflow-visible md:px-0 ${columns[categories.length]}`}
-      >
-        {categories.map((category) => (
-          <li key={category.id} className="w-[72%] max-w-80 shrink-0 snap-start md:row-span-2 md:grid md:w-auto md:max-w-none md:grid-rows-subgrid">
-            <Link
-              href={categoryHref(category)}
-              className="group/window block rounded-[2rem] text-center md:row-span-2 md:grid md:grid-rows-subgrid"
-            >
-              <ArchedPicture category={category} sizes="(min-width: 768px) 38vw, 72vw" />
-              <div>
-                <h3 className="mt-6 break-words font-serif text-3xl leading-tight md:text-2xl transition-colors duration-300 group-hover/window:text-deep lg:text-3xl xl:text-4xl">
+      {/* Swipes sideways on phones, with room around the photos for their tape and tilt. */}
+      <ul className="no-scrollbar -mx-[clamp(1rem,4vw,2.5rem)] mt-6 flex snap-x snap-mandatory scroll-px-8 items-start gap-6 overflow-x-auto px-8 py-8 md:mx-0 md:mt-10 md:justify-center md:overflow-visible md:px-0 lg:gap-10">
+        {categories.map((category, index) => (
+          <li key={category.id} className={`w-[74%] max-w-80 shrink-0 snap-center md:w-auto md:max-w-96 md:flex-1 md:shrink ${leans[index]}`}>
+            <Link href={categoryHref(category)} className="group/photo block text-center">
+              <Polaroid category={category} sizes="(min-width: 768px) 30vw, 74vw">
+                <h3 className="break-words font-serif text-2xl italic leading-tight transition-colors duration-300 group-hover/photo:text-deep lg:text-3xl">
                   {category.name}
                 </h3>
                 <ParentName category={category} />
-                <span className="mt-2 inline-block font-medium text-deep underline decoration-primary/40 decoration-1 underline-offset-4 transition-colors group-hover/window:decoration-deep">
-                  Shop now
-                </span>
-              </div>
+              </Polaroid>
             </Link>
           </li>
         ))}
@@ -82,9 +73,11 @@ function Spotlight({ category, inside }: { category: CategorySummary; inside: Ca
         href={categoryHref(category)}
         tabIndex={-1}
         aria-hidden="true"
-        className="group/window mx-auto block w-full max-w-72 pt-5 sm:max-w-sm md:mr-0 lg:max-w-md"
+        className="group/photo mx-auto block w-full max-w-72 -rotate-3 pt-5 sm:max-w-sm md:mr-0"
       >
-        <ArchedPicture category={category} sizes="(min-width: 640px) 28rem, 18rem" />
+        <Polaroid category={category} sizes="(min-width: 640px) 24rem, 18rem">
+          <Heart aria-hidden="true" className="mx-auto size-7 fill-primary text-primary" />
+        </Polaroid>
       </Link>
       <div className="flex min-w-0 flex-col items-center text-center md:items-start md:text-left">
         <h2 id="trending" className="font-serif text-2xl italic text-deep lg:text-3xl">
@@ -115,26 +108,21 @@ function Spotlight({ category, inside }: { category: CategorySummary; inside: Ca
   );
 }
 
-/** A shop window: an arch with a fine frame inside it and a bow at the top. */
-function ArchedPicture({ category, sizes }: { category: CategorySummary; sizes: string }) {
+/** An instant photo taped to the wall, with its caption written underneath. */
+function Polaroid({ category, sizes, children }: { category: CategorySummary; sizes: string; children: React.ReactNode }) {
   return (
-    <span className="relative block self-end">
-      <span className="arch relative block overflow-hidden bg-soft shadow-bloom">
-        <Image
-          src={category.imageUrl}
-          alt=""
-          fill
-          sizes={sizes}
-          className="object-cover transition-transform duration-1000 ease-out group-hover/window:scale-105"
-        />
-        <span className="arch absolute inset-x-3 top-3 border border-white/80 transition-[scale] duration-700 ease-out group-hover/window:scale-[0.96] lg:inset-x-4 lg:top-4" />
+    <span className="relative block rounded-2xl bg-white p-3 pb-5 shadow-bloom transition-[rotate,translate] duration-500 ease-out group-hover/photo:-translate-y-2 group-hover/photo:rotate-2 lg:p-4 lg:pb-6">
+      <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 -rotate-3 bg-primary/35" />
+      <span className="relative block aspect-4/5 overflow-hidden rounded-lg bg-soft">
+        <Image src={category.imageUrl} alt="" fill sizes={sizes} className="object-cover transition-transform duration-1000 ease-out group-hover/photo:scale-105" />
       </span>
-      <Bow className="absolute left-1/2 top-0 w-16 -translate-x-1/2 -translate-y-[45%] text-deep transition-[rotate] duration-500 group-hover/window:rotate-6 lg:w-20" />
       {category.isNewlyAdded && (
-        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rounded-full bg-white px-4 py-1 text-sm font-semibold text-deep shadow-petal">
+        <span className="absolute -right-3 -top-3 z-10 grid size-14 rotate-12 place-items-center rounded-full bg-deep text-sm font-semibold text-white shadow-petal">
           New
         </span>
       )}
+      <Bow className="absolute -left-3 -top-3 z-10 w-14 -rotate-[25deg] text-deep" />
+      <span className="block pt-4">{children}</span>
     </span>
   );
 }

@@ -33,10 +33,11 @@ function readColors(formData: FormData, productPrice: number | null): ColorInput
   const images = formData.getAll("colorImage");
 
   if (names.length > MAX_COLORS) return `Use ${MAX_COLORS} colors or fewer.`;
-  if (names.some((name) => !name)) return "Give every color a name, or remove the empty ones.";
 
   const colors: ColorInput[] = [];
-  for (const [index, name] of names.entries()) {
+  for (const [index, ownName] of names.entries()) {
+    // Left empty, it uses the product's name.
+    const name = ownName || `Color ${index + 1}`;
     const hex = hexes[index]?.toLowerCase() ?? "";
     const price = prices[index] ? parsePrice(prices[index]) : null;
     const originalPrice = originalPrices[index] ? parsePrice(originalPrices[index]) : null;
@@ -46,8 +47,8 @@ function readColors(formData: FormData, productPrice: number | null): ColorInput
     const file = image instanceof File && image.size > 0 ? image : null;
     const currentPrice = price ?? productPrice;
 
-    if (name.length > MAX_COLOR_NAME) return `Use ${MAX_COLOR_NAME} characters or fewer for each name.`;
-    if (colors.some((color) => color.name.toLowerCase() === name.toLowerCase())) {
+    if (ownName.length > MAX_COLOR_NAME) return `Use ${MAX_COLOR_NAME} characters or fewer for each name.`;
+    if (ownName && colors.some((color) => color.name.toLowerCase() === ownName.toLowerCase())) {
       return `${name} is there twice. Give each color its own name.`;
     }
     if (!/^#[0-9a-f]{6}$/.test(hex)) return `${name}: choose a shade.`;
@@ -60,7 +61,7 @@ function readColors(formData: FormData, productPrice: number | null): ColorInput
     if (description.length > MAX_DESCRIPTION) return `${name}: use ${MAX_DESCRIPTION} characters or fewer in the description.`;
     if (file && file.size > MAX_IMAGE_BYTES) return `${name}: that picture is too large. Use ${IMAGE_HELP}`;
 
-    colors.push({ id: isRecordId(ids[index]) ? ids[index] : null, name, hex, price, originalPrice, stock, description, image: file });
+    colors.push({ id: isRecordId(ids[index]) ? ids[index] : null, name: ownName, hex, price, originalPrice, stock, description, image: file });
   }
   return colors;
 }

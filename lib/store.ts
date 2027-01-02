@@ -126,6 +126,31 @@ export function closePanel(panel?: Panel) {
   if (!panel || state.panel === panel) setState({ panel: null });
 }
 
+export interface BagLine {
+  item: BagItem;
+  quantity: number;
+}
+
+/** What is in the bag, looked up in the current products. */
+export function useBag() {
+  const cart = useStore((state) => state.cart);
+  const products = useStore((state) => state.products);
+  const catalog = useStore((state) => state.catalog);
+  const lines = Object.entries(cart).flatMap(([key, quantity]): BagLine[] => {
+    const item = findBagItem(products, key);
+    return item ? [{ item, quantity }] : [];
+  });
+  /** The bag isn't empty, but its products aren't here yet. */
+  const isWaiting = !lines.length && Object.keys(cart).length > 0 && catalog !== "ready";
+  return { lines, isWaiting, catalog };
+}
+
+/** Empties the bag once its order is placed. */
+export function clearCart() {
+  setState({ cart: {} });
+  save();
+}
+
 /** Returns whether the bag now holds that many. */
 export function setQuantity({ key, limit }: BagItem, quantity: number): boolean {
   if (quantity > limit) {

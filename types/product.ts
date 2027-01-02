@@ -10,6 +10,7 @@ export interface ProductColor {
   id: string;
   /** The end of its address in the store: /shop/[product]/[color]. Made from its name. */
   slug: string;
+  /** Empty when it uses the product's name. Read names with colorName(). */
   name: string;
   /** Such as "#e83e83", for the little circle customers choose from. */
   hex: string;

@@ -24,7 +24,7 @@ export function Header() {
           <Logo />
           <div className="-mr-2.5 flex items-center justify-end lg:gap-1.5">
             <SearchButton className="max-lg:hidden" />
-            <AccountLink className="max-lg:hidden" />
+            {/* <AccountLink className="max-lg:hidden" /> */}
             <WishlistLink />
             <CartButton />
           </div>
